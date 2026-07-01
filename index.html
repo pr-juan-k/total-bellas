@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" class="bg-fondo">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Total Bella — Reservá tu turno</title>
+    <meta
+      name="description"
+      content="Reservá tu turno de estética y manicuría en Total Bella. Elegí tus servicios, fecha y horario, y confirmá por WhatsApp."
+    />
+
+    <!-- Tailwind CSS (CDN oficial de desarrollo) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tipografías: Playfair Display (títulos) + Poppins (texto) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Configuración del tema (paleta rosa viejo / dusty rose) -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              fondo: "#FFF9F9",
+              texto: "#3D2E2E",
+              tarjeta: "#FFFFFF",
+              primario: "#D4A5A5",
+              "primario-oscuro": "#C08C8C",
+              secundario: "#F5E8E8",
+              suave: "#F9EEEE",
+              borde: "#EAD9D9",
+              tenue: "#8A7373",
+            },
+            fontFamily: {
+              titulo: ['"Playfair Display"', "Georgia", "serif"],
+              cuerpo: ['"Poppins"', "system-ui", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Estilos propios -->
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body class="min-h-screen bg-fondo font-cuerpo text-texto antialiased">
+    <!-- Encabezado -->
+    <header class="sticky top-0 z-30 border-b border-borde bg-fondo/90 backdrop-blur">
+      <div class="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
+        <div
+          class="flex h-11 w-11 items-center justify-center rounded-full border border-borde bg-tarjeta"
+        >
+          <span class="font-titulo text-lg font-semibold text-primario">TB</span>
+        </div>
+        <div>
+          <h1 class="font-titulo text-xl font-semibold leading-none">Total Bella</h1>
+          <p class="mt-0.5 text-xs text-tenue">Estética &amp; Manicuría</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Indicador de pasos -->
+    <div class="mx-auto max-w-2xl px-4 pt-5">
+      <div id="stepper" class="flex items-center justify-between"></div>
+    </div>
+
+    <!-- Contenido del paso actual -->
+    <main class="mx-auto max-w-2xl px-4 pb-40 pt-4">
+      <div id="app"></div>
+    </main>
+
+    <!-- Barra inferior fija (total + navegación) -->
+    <div
+      id="barra-inferior"
+      class="fixed inset-x-0 bottom-0 z-30 border-t border-borde bg-tarjeta/95 backdrop-blur"
+    >
+      <div class="mx-auto max-w-2xl px-4 py-3">
+        <div id="resumen-total" class="mb-2 flex items-center justify-between text-sm"></div>
+        <div id="nav-botones" class="flex items-center gap-3"></div>
+      </div>
+    </div>
+
+    <!-- Lógica de la aplicación -->
+    <script src="app.js"></script>
+  </body>
+</html>

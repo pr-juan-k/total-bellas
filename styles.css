@@ -1,0 +1,48 @@
+/* =============================================================
+   Total Bella — estilos propios
+   Complementan a Tailwind (CDN). Todo lo demás se resuelve con
+   clases utilitarias directamente en el HTML generado por app.js
+   ============================================================= */
+
+/* Suaviza la aparición de cada paso del asistente */
+.aparecer {
+  animation: aparecer 0.35s ease both;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scroll suave general */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Oculta las flechas de los inputs numéricos */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Estilo del calendario: celdas cuadradas */
+.celda-dia {
+  aspect-ratio: 1 / 1;
+}
+
+/* Feedback visual del botón "Copiar" cuando está copiado */
+.copiado {
+  background-color: #6b9e78 !important;
+  color: #ffffff !important;
+  border-color: #6b9e78 !important;
+}
