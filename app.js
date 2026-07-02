@@ -11,11 +11,11 @@
    Reemplazá estos valores por los datos reales antes de publicar.
    ----------------------------------------------------------------------------- */
 const NEGOCIO = {
-  nombre: "Total Bella",
+  nombre: "Total Bellas",
   // Número de WhatsApp con código de país, SOLO dígitos (sin +, espacios ni guiones)
   numeroWhatsapp: "5493815088924",
   // Alias de la cuenta bancaria para la seña
-  aliasBancario: "TOTAL.BELLA.MP",
+  aliasBancario: "total.bellas",
   montoSena: 2000,
   minutosSena: 20,
   minutosTolerancia: 15,
@@ -38,7 +38,7 @@ const opcionesColocar = [
   { id: "softgel", etiqueta: "Uñas Soft gel", precio: 16500 },
   { id: "semipermanente-manos", etiqueta: "Semipermanente", precio: 11500 },
   { id: "kapping-tradicional", etiqueta: "Kapping tradicional", precio: 13000 },
-  { id: "kapping-poligel", etiqueta: "Kapping en poligel", precio: 14000 },
+  { id: "kapping-poligel", etiqueta: "Kapping en poligel", precio: 14000 }
 ];
 
 /* Opciones "Quitar" (manos) — precio OCULTO al cliente, se suma por detrás */
@@ -47,21 +47,22 @@ const opcionesQuitar = [
   { id: "colega", etiqueta: "Retiro colocadas por una colega", precio: 1500 },
 ];
 
-/* Servicios de pies */
+/* Servicios de pies (Ahora solo tiene semipermanente) */
 const pies = {
   semipermanente: {
     id: "semipermanente-pies",
     etiqueta: "Semipermanente en pies",
     precio: 12000,
-  },
-  reconstruccion: {
-    id: "reconstruccion",
-    etiqueta: "Reconstrucción de uña (Soft gel)",
-    precio: 1700,
-    unidad: "unidad",
-  },
+  }
 };
 
+/* Servicio de Reconstrucción Independiente */
+const reconstruccionData = {
+  id: "reconstruccion",
+  etiqueta: "Reconstrucción de uña (Soft gel)",
+  precio: 1700,
+  unidad: "unidad",
+};
 /* Categorías simples (selección múltiple, precio visible) */
 const categoriasSimples = [
   {
@@ -104,12 +105,13 @@ const categoriasSimples = [
    ----------------------------------------------------------------------------- */
 const reserva = {
   seleccion: {
-    pies: { semipermanente: false, reconstruccion: 0 },
+    pies: { semipermanente: false }, // Quitamos reconstruccion de aquí
+    reconstruccion: 0,               // Lo agregamos como propiedad independiente
     manos: { quitar: false, quitarTipo: null, colocar: [] },
     simple: [], // ids seleccionados de categorías simples
   },
   fecha: null, // ISO "aaaa-mm-dd"
-  hora: null, // "HH:mm"
+  hora: null,  // "HH:mm"
   cliente: { nombre: "", apellido: "", telefono: "" },
 };
 
@@ -135,14 +137,16 @@ function formatearDinero(valor) {
 function obtenerItems(seleccion) {
   const items = [];
 
-  // Pies
+  // Pies (Ahora solo tiene semipermanente)
   if (seleccion.pies.semipermanente) {
     items.push({ etiqueta: pies.semipermanente.etiqueta, precio: pies.semipermanente.precio });
   }
-  if (seleccion.pies.reconstruccion > 0) {
+  
+  // Reconstrucción (Independiente)
+  if (seleccion.reconstruccion > 0) {
     items.push({
-      etiqueta: `${pies.reconstruccion.etiqueta} x${seleccion.pies.reconstruccion}`,
-      precio: pies.reconstruccion.precio * seleccion.pies.reconstruccion,
+      etiqueta: `${reconstruccionData.etiqueta} x${seleccion.reconstruccion}`,
+      precio: reconstruccionData.precio * seleccion.reconstruccion,
     });
   }
 
@@ -249,6 +253,7 @@ function construirUrlWhatsapp() {
   return `https://wa.me/${NEGOCIO.numeroWhatsapp}?text=${texto}`;
 }
 
+
 /* -----------------------------------------------------------------------------
    6) COMPONENTES REUTILIZABLES (devuelven HTML como string)
    ----------------------------------------------------------------------------- */
@@ -353,7 +358,7 @@ function renderPasoServicios() {
   /* ---- MANICURÍA: MANOS ---- */
   let manosHtml = "";
 
-  // Quitar (muestra sub-opciones; el precio del retiro NO se muestra)
+  // Quitar
   manosHtml += filaOpcion({
     etiqueta: "Quitar",
     seleccionado: sel.manos.quitar,
@@ -372,7 +377,7 @@ function renderPasoServicios() {
     manosHtml += `<div class="ml-3 space-y-2 border-l-2 border-primario/30 pl-3">${subQuitar}</div>`;
   }
 
-  // Colocar (muestra sub-opciones con precio visible)
+  // Colocar
   manosHtml += filaOpcion({
     etiqueta: "Colocar",
     seleccionado: sel.manos.colocar.length > 0,
@@ -401,16 +406,18 @@ function renderPasoServicios() {
     seleccionado: sel.pies.semipermanente,
     accion: "pies-semi-toggle",
   });
+  html += tarjeta("Manicuría — Pies", piesHtml);
 
-  // Reconstrucción con contador de unidades
-  const cant = sel.pies.reconstruccion;
-  piesHtml += `
+  /* ---- RECONSTRUCCIÓN DE UÑA (NUEVO) ---- */
+  let reconHtml = "";
+  const cant = sel.reconstruccion;
+  reconHtml += `
     <div class="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${
       cant > 0 ? "border-primario bg-suave" : "border-borde bg-tarjeta"
     }">
       <div>
-        <p class="text-sm font-medium">${pies.reconstruccion.etiqueta}</p>
-        <p class="text-xs text-tenue">${formatearDinero(pies.reconstruccion.precio)} por ${pies.reconstruccion.unidad}</p>
+        <p class="text-sm font-medium">${reconstruccionData.etiqueta}</p>
+        <p class="text-xs text-tenue">${formatearDinero(reconstruccionData.precio)} por ${reconstruccionData.unidad}</p>
       </div>
       <div class="flex items-center gap-2">
         <button type="button" data-accion="recon-menos"
@@ -422,7 +429,7 @@ function renderPasoServicios() {
       </div>
     </div>
   `;
-  html += tarjeta("Manicuría — Pies", piesHtml);
+  html += tarjeta("Reconstrucción de uña", reconHtml);
 
   /* ---- CATEGORÍAS SIMPLES ---- */
   categoriasSimples.forEach((categoria) => {
@@ -657,7 +664,7 @@ function renderPasoConfirmacion() {
   html += `</div>`;
   document.getElementById("app").innerHTML = html;
 }
-
+  
 /* -----------------------------------------------------------------------------
    12) BARRA INFERIOR: TOTAL + NAVEGACIÓN
    ----------------------------------------------------------------------------- */
@@ -700,18 +707,76 @@ function renderBarraInferior() {
       </button>
     `;
   } else {
-    // Botón final "Enviar por WhatsApp"
+    // Cambiamos el <a> por un <button type="button"> para poder ejecutar lógica antes de redirigir
     botones += `
-      <a href="${construirUrlWhatsapp()}" target="_blank" rel="noopener"
+      <button type="button" onclick="guardarTurnoEnDB()"
         class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-primario px-5 py-3 text-sm font-semibold text-tarjeta transition hover:bg-primario-oscuro">
         Enviar reserva por WhatsApp
-      </a>
+      </button>
     `;
   }
+
+  
 
   nav.innerHTML = botones;
 }
 
+
+async function guardarTurnoEnDB(evento) { 
+    // 1. Buscamos el botón de forma segura para cambiarle el texto
+    const btn = evento ? evento.target.closest('button') : null;
+    let textoOriginal = "";
+    
+    if (btn) {
+        textoOriginal = btn.innerHTML;
+        btn.innerHTML = "Guardando...";
+        btn.disabled = true;
+    }
+
+    // 2. Calculamos el momento exacto de la creación
+    const ahora = new Date();
+    const año = ahora.getFullYear();
+    const mes = String(ahora.getMonth() + 1).padStart(2, '0');
+    const dia = String(ahora.getDate()).padStart(2, '0');
+    const horas = String(ahora.getHours()).padStart(2, '0');
+    const minutos = String(ahora.getMinutes()).padStart(2, '0');
+    const segundos = String(ahora.getSeconds()).padStart(2, '0');
+    const fechaCreacionExacta = `${año}-${mes}-${dia} ${horas}:${minutos}:${segundos}`;
+
+    // 3. Preparamos los datos
+    const datosReserva = {
+        cliente: `${reserva.cliente.nombre} ${reserva.cliente.apellido}`,
+        telefono: reserva.cliente.telefono,
+        servicios: obtenerItems(reserva.seleccion).map(i => i.etiqueta).join(", "),
+        total: calcularTotal(reserva.seleccion),
+        fecha: reserva.fecha,
+        hora: reserva.hora,
+        fecha_creacion: fechaCreacionExacta 
+    };
+
+    try {
+        // 4. Enviamos los datos a SQLite
+        const respuesta = await fetch('api_cliente.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(datosReserva)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (resultado.success) {
+            // 5. Si todo salió bien, vamos a WhatsApp
+            window.location.href = construirUrlWhatsapp(); 
+        } else {
+            alert("Hubo un error al guardar: " + resultado.error);
+            if(btn) { btn.innerHTML = textoOriginal; btn.disabled = false; }
+        }
+    } catch (error) {
+        console.error("Error al conectar con la DB:", error);
+        alert("No se pudo conectar con el servidor para guardar el turno.");
+        if(btn) { btn.innerHTML = textoOriginal; btn.disabled = false; }
+    }
+}
 /* -----------------------------------------------------------------------------
    13) RENDER PRINCIPAL
    ----------------------------------------------------------------------------- */
@@ -734,7 +799,6 @@ function renderizar() {
   }
 
   renderBarraInferior();
-  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 /* -----------------------------------------------------------------------------
@@ -772,6 +836,7 @@ function irSiguiente() {
   if (pasoActual < TOTAL_PASOS) {
     pasoActual++;
     renderizar();
+    window.scrollTo({ top: 0, behavior: "smooth" }); // <-- Aquí está el cambio
   }
 }
 
@@ -779,6 +844,7 @@ function irAtras() {
   if (pasoActual > 1) {
     pasoActual--;
     renderizar();
+    window.scrollTo({ top: 0, behavior: "smooth" }); // <-- Y aquí también
   }
 }
 
@@ -830,17 +896,19 @@ function manejarClic(evento) {
     return renderizar();
   }
 
-  /* --- Pies --- */
+/* --- Pies --- */
   if (accion === "pies-semi-toggle") {
     sel.pies.semipermanente = !sel.pies.semipermanente;
     return renderizar();
   }
+  
+  /* --- Reconstrucción --- */
   if (accion === "recon-mas") {
-    sel.pies.reconstruccion++;
+    sel.reconstruccion++; // Ahora suma a la propiedad independiente
     return renderizar();
   }
   if (accion === "recon-menos") {
-    if (sel.pies.reconstruccion > 0) sel.pies.reconstruccion--;
+    if (sel.reconstruccion > 0) sel.reconstruccion--; // Ahora resta a la propiedad independiente
     return renderizar();
   }
 
@@ -870,7 +938,8 @@ function manejarClic(evento) {
     return renderizar();
   }
   if (accion.startsWith("elegir-hora:")) {
-    reserva.hora = accion.split(":")[1];
+    // Usamos replace para quitar solo la etiqueta y no romper los minutos
+    reserva.hora = accion.replace("elegir-hora:", "");
     return renderizar();
   }
 

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Administración - Turnos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primario: '#D4A5A5',
+            'primario-oscuro': '#bd8c8c',
+            fondo: '#FFF9F9',
+            tarjeta: '#FFFFFF',
+            texto: '#3D2E2E',
+            borde: '#F3E5E5'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-fondo text-texto font-sans min-h-screen">
+
+  <header class="bg-tarjeta border-b border-borde shadow-sm sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-4 py-4">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+        <h1 class="text-2xl font-bold text-primario-oscuro">Panel de Control</h1>
+        
+        <nav class="flex gap-2 bg-fondo p-1 rounded-xl border border-borde">
+          <button onclick="cambiarVista('solicitudes')" id="btn-solicitudes" class="px-4 py-2 rounded-lg text-sm font-medium bg-primario text-white transition-colors shadow-sm">
+            Solicitudes (Pendientes)
+          </button>
+          <button onclick="cambiarVista('agendados')" id="btn-agendados" class="px-4 py-2 rounded-lg text-sm font-medium text-texto hover:bg-primario/20 transition-colors">
+            Turnos Agendados
+          </button>
+          <button onclick="cambiarVista('ganancias')" id="btn-ganancias" class="px-4 py-2 rounded-lg text-sm font-medium text-texto hover:bg-primario/20 transition-colors">
+            Ganancias
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8">
+
+    <section id="vista-solicitudes" class="block">
+      <h2 class="text-xl font-bold mb-4 border-b border-borde pb-2">Turnos esperando seña</h2>
+      <div id="contenedor-solicitudes" class="grid gap-4 md:grid-cols-2">
+        <p class="text-gray-500 italic">Cargando solicitudes...</p>
+      </div>
+    </section>
+
+    <section id="vista-agendados" class="hidden">
+      <h2 class="text-xl font-bold mb-4 border-b border-borde pb-2">Calendario de Turnos</h2>
+      <div id="contenedor-calendario-turnos" class="bg-tarjeta border border-borde rounded-2xl p-6 shadow-sm">
+        <p class="text-gray-500 italic">Aquí se construirá el almanaque mensual...</p>
+      </div>
+    </section>
+
+    <section id="vista-ganancias" class="hidden">
+      <div class="flex justify-between items-end mb-4 border-b border-borde pb-2">
+        <h2 class="text-xl font-bold">Reporte de Ganancias</h2>
+      </div>
+      
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div class="bg-tarjeta border border-borde rounded-2xl p-4 shadow-sm text-center">
+          <p class="text-sm text-gray-500 mb-1">Total Semana</p>
+          <p class="text-2xl font-bold text-primario-oscuro" id="total-semana">$0</p>
+        </div>
+        <div class="bg-tarjeta border border-borde rounded-2xl p-4 shadow-sm text-center">
+          <p class="text-sm text-gray-500 mb-1">Total Mes</p>
+          <p class="text-2xl font-bold text-primario-oscuro" id="total-mes">$0</p>
+        </div>
+      </div>
+
+      <div id="contenedor-calendario-ganancias" class="bg-tarjeta border border-borde rounded-2xl p-6 shadow-sm">
+        <p class="text-gray-500 italic">Aquí se construirá el almanaque de ganancias...</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="aadmin.js"></script>
+</body>
+</html>
